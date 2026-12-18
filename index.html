@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal do Suporte — Virada da Reforma Tributária</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Cabeçalho -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">RT</div>
+        <div>
+          <h1>Portal do Suporte</h1>
+          <p>Treinamentos • Virada da Reforma Tributária</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="progress-box" title="Seu progresso de treinamento">
+          <div class="progress-info">
+            <span>Progresso</span>
+            <strong id="progress-text">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <button id="btn-admin-toggle" class="btn btn-outline">
+          Área do Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra exclusiva do Admin -->
+  <section id="admin-bar" class="admin-bar hidden">
+    <div class="container admin-bar-inner">
+      <div class="admin-badge">
+        <span class="dot"></span>
+        Modo Administrador Ativo
+      </div>
+      <div class="admin-controls">
+        <button id="btn-new-video" class="btn btn-primary">+ Novo Vídeo</button>
+        <button id="btn-export-json" class="btn btn-secondary">Exportar JSON</button>
+        <label class="btn btn-secondary file-label">
+          Importar JSON
+          <input type="file" id="input-import-json" accept=".json" hidden />
+        </label>
+        <button id="btn-admin-logout" class="btn btn-danger-outline">Sair do Admin</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conteúdo Principal -->
+  <main class="container main-content">
+    <!-- Barra de Busca e Filtros -->
+    <section class="filters-panel">
+      <div class="search-box">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Buscar por título, descrição ou tópico (ex: IBS, CBS, NFe, Split Payment)..."
+        />
+      </div>
+
+      <div class="filter-row">
+        <div class="chips" id="module-filters">
+          <button class="chip active" data-module="todos">Todos os Módulos</button>
+          <button class="chip" data-module="Visão Geral">Visão Geral</button>
+          <button class="chip" data-module="IBS e CBS">IBS e CBS</button>
+          <button class="chip" data-module="Notas Fiscais">Notas Fiscais</button>
+          <button class="chip" data-module="Split Payment">Split Payment</button>
+          <button class="chip" data-module="Sistemas / ERP">Sistemas / ERP</button>
+        </div>
+
+        <select id="status-filter" class="select-input">
+          <option value="todos">Status: Todos</option>
+          <option value="pendentes">Pendentes</option>
+          <option value="assistidos">Assistidos</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Grid de Vídeos -->
+    <section id="video-grid" class="video-grid"></section>
+
+    <!-- Estado Vazio -->
+    <section id="empty-state" class="empty-state hidden">
+      <h3>Nenhum vídeo encontrado</h3>
+      <p>Tente ajustar os filtros ou entre na Área do Admin para cadastrar novas gravações do OBS.</p>
+    </section>
+  </main>
+
+  <!-- Modal: Login Admin -->
+  <div id="modal-login" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Acesso do Administrador</h2>
+        <button class="btn-icon close-modal" data-close="modal-login">&times;</button>
+      </div>
+      <form id="form-login" class="modal-body">
+        <label class="field">
+          <span>Senha de Administrador</span>
+          <input type="password" id="admin-password" placeholder="Digite a senha" required />
+        </label>
+        <p id="login-error" class="error-text hidden">Senha incorreta. Tente novamente.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal" data-close="modal-login">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Cadastro / Edição de Vídeo -->
+  <div id="modal-video-form" class="modal-backdrop hidden">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="form-modal-title">Novo Vídeo Explicativo</h2>
+        <button class="btn-icon close-modal" data-close="modal-video-form">&times;</button>
+      </div>
+
+      <form id="form-video" class="modal-body">
+        <input type="hidden" id="video-id" />
+
+        <label class="field">
+          <span>Nome do Vídeo *</span>
+          <input type="text" id="video-title" placeholder="Ex: Como configurar CST de IBS/CBS na NF-e" required />
+        </label>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Módulo *</span>
+            <select id="video-module" required>
+              <option value="Visão Geral">Visão Geral</option>
+              <option value="IBS e CBS">IBS e CBS</option>
+              <option value="Notas Fiscais">Notas Fiscais</option>
+              <option value="Split Payment">Split Payment</option>
+              <option value="Sistemas / ERP">Sistemas / ERP</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Origem do Vídeo (OBS Studio) *</span>
+            <select id="video-source-type" required>
+              <option value="local">Arquivo do PC (.mp4 / .webm / .mov)</option>
+              <option value="path">Pasta do Servidor / Rede (./videos/...)</option>
+              <option value="url">Link Direto / Google Drive</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Campo: Upload Local -->
+        <div id="source-local-group" class="field">
+          <span>Arquivo gravado no OBS Studio</span>
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="video-file" accept="video/mp4,video/webm,video/quicktime,video/*" hidden />
+            <p id="dropzone-text">Clique aqui ou arraste o vídeo (.mp4, .webm, .mov)</p>
+            <small>A capa (thumbnail) e a duração serão detectadas automaticamente.</small>
+          </div>
+          <div id="preview-meta" class="preview-meta hidden">
+            <img id="preview-thumb" alt="Prévia da capa" />
+            <div>
+              <strong id="preview-filename"></strong>
+              <span id="preview-duration"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campo: Pasta da Rede / Servidor -->
+        <div id="source-path-group" class="field hidden">
+          <span>Caminho do arquivo na pasta/servidor *</span>
+          <input type="text" id="video-path" placeholder="Ex: ./videos/configuracao-ibs-cbs.mp4" />
+          <small>Recomendado para intranet: coloque o arquivo gravado pelo OBS dentro da pasta <code>videos/</code>.</small>
+        </div>
+
+        <!-- Campo: Link Direto / Nuvem -->
+        <div id="source-url-group" class="field hidden">
+          <span>URL direta do vídeo ou link do Google Drive *</span>
+          <input type="url" id="video-url" placeholder="https://..." />
+        </div>
+
+        <label class="field">
+          <span>Descrição / Resumo para o Suporte</span>
+          <textarea id="video-desc" rows="3" placeholder="Explique rapidamente o que o analista vai aprender neste vídeo..."></textarea>
+        </label>
+
+        <label class="field">
+          <span>Capítulos / Timestamps (opcional — um por linha)</span>
+          <textarea
+            id="video-chapters"
+            rows="3"
+            placeholder="00:00 - Introdução&#10;01:45 - Tela de parametrização no ERP&#10;04:20 - Teste de emissão da nota"
+          ></textarea>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal" data-close="modal-video-form">Cancelar</button>
+          <button type="submit" id="btn-save-video" class="btn btn-primary">Salvar Vídeo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Player de Vídeo -->
+  <div id="modal-player" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <span id="player-module" class="badge"></span>
+          <h2 id="player-title">Título do Vídeo</h2>
+        </div>
+        <button class="btn-icon close-modal" data-close="modal-player">&times;</button>
+      </div>
+
+      <div class="modal-body player-layout">
+        <div class="player-main">
+          <div id="player-container" class="player-container">
+            <video id="video-element" controls playsinline></video>
+            <iframe id="iframe-element" class="hidden" allowfullscreen allow="autoplay"></iframe>
+          </div>
+
+          <!-- Controles Extras para o Suporte -->
+          <div id="player-extra-controls" class="player-controls">
+            <div class="control-group">
+              <button type="button" id="btn-back-10" class="btn btn-secondary btn-sm">-10s</button>
+              <button type="button" id="btn-fwd-10" class="btn btn-secondary btn-sm">+10s</button>
+              <button type="button" id="btn-pip" class="btn btn-secondary btn-sm">Fixar na Tela (PiP)</button>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Velocidade:</span>
+              <button type="button" class="btn-speed active" data-speed="1">1x</button>
+              <button type="button" class="btn-speed" data-speed="1.25">1.25x</button>
+              <button type="button" class="btn-speed" data-speed="1.5">1.5x</button>
+              <button type="button" class="btn-speed" data-speed="2">2x</button>
+            </div>
+
+            <button type="button" id="btn-toggle-watched" class="btn btn-primary btn-sm">
+              Marcar como Assistido
+            </button>
+          </div>
+
+          <div class="player-description">
+            <h4>Sobre este treinamento</h4>
+            <p id="player-desc"></p>
+          </div>
+        </div>
+
+        <!-- Lista de Capítulos -->
+        <aside id="player-chapters-panel" class="chapters-panel hidden">
+          <h4>Capítulos do Vídeo</h4>
+          <ul id="player-chapters-list" class="chapters-list"></ul>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificações -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
